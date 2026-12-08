@@ -440,6 +440,11 @@
       <input id="sHouse" placeholder="e.g. The Rivera Kitchen">
     </div>
     <div class="field">
+      <label for="sHide">Keep private: don't show music playing on</label>
+      <input id="sHide" placeholder="e.g. iPad" autocomplete="off" spellcheck="false">
+      <small>Speaker names, separated by commas. When music plays on one of these (like Massimo's iPad in the morning), the hub shows nothing playing. Leave blank to always show.</small>
+    </div>
+    <div class="field">
       <label for="sClient">Spotify Client ID</label>
       <input id="sClient" placeholder="Paste from developer.spotify.com/dashboard" autocomplete="off" spellcheck="false">
       <small>Create a free app at developer.spotify.com → Dashboard. Tick “Web API” and “Web Playback SDK”, and add the redirect URI below exactly as shown.</small>
@@ -778,6 +783,7 @@ async function loadQueue(){
   const ul = $('#qList');
   const msg = t => { ul.innerHTML = '<li class="empty" style="display:block"></li>'; ul.firstChild.textContent = t; };
   if (!store.get('tok', null)){ msg('Connect Spotify to see the songs coming up.'); return; }
+  if (privateNow){ msg('Play a playlist and the next songs show up here.'); return; }
   try{
     const j = await api('/me/player/queue');
     const items = ((j && j.queue) || []).filter(Boolean).slice(0, 4);
@@ -927,7 +933,7 @@ function initSDK(){
 function activate(){ try{ player && player.activateElement && player.activateElement(); }catch{} unlockAudio(); }
 
 /* ---------------- playback state + UI ---------------- */
-let state = null, stateAt = 0, pollT, lastArt = '';
+let state = null, stateAt = 0, pollT, lastArt = '', privateNow = false;
 function showConnect(msg){
   $('#connectView').hidden = false; $('#connectView').style.display = '';
   $('#npView').hidden = true; $('#npView').style.display = 'none';
@@ -941,9 +947,18 @@ function showPlayer(){
 async function poll(){
   clearTimeout(pollT);
   try{
-    state = await api('/me/player?additional_types=episode'); stateAt = Date.now(); render();
+    state = await api('/me/player?additional_types=episode'); stateAt = Date.now();
+    privateNow = isPrivate(state);
+    if (privateNow) state = null;          // playing on a private speaker: show nothing
+    render();
   }catch(e){ if (e.status === 401) return; console.warn(e); }
   pollT = setTimeout(poll, document.hidden ? 15000 : 4000);
+}
+/* music on a "private" speaker (e.g. Massimo's iPad) isn't shown on the hub */
+function isPrivate(st){
+  const name = (st && st.device && st.device.name || '').toLowerCase();
+  if (!name) return false;
+  return store.get('hideOn','iPad').split(',').map(x => x.trim().toLowerCase()).filter(Boolean).some(x => name.includes(x));
 }
 function pollSoon(ms = 500){ clearTimeout(pollT); pollT = setTimeout(poll, ms); }
 
@@ -1210,7 +1225,7 @@ $('#closeDevices').onclick = () => { pendingUri = null; $('#devices').classList.
 /* ---------------- settings ---------------- */
 function openSettings(){
   lookDraft = savedLook(); $('#photoUrl').value = /^https:/.test(lookDraft.photo) ? lookDraft.photo : ''; drawLookControls();
-  $('#sHouse').value = store.get('house',''); $('#sGreet').value = store.get('greetName','the Testaiuti family'); $('#sClient').value = store.get('clientId','');
+  $('#sHouse').value = store.get('house',''); $('#sGreet').value = store.get('greetName','the Testaiuti family'); $('#sHide').value = store.get('hideOn','iPad'); $('#sClient').value = store.get('clientId','');
   $('#sRedirect').value = REDIRECT; $('#sCity').value = store.get('city','');
   $('#sUnits').value = store.get('units','fahrenheit'); $('#sSlot').value = store.get('slot','upnext'); $('#sFx').value = store.get('idleFx','soft'); $('#sFs').value = store.get('autoFS', true) ? '1' : '0'; $('#sIdle').value = String(store.get('idle', 5));
   $('#logoutBtn').style.display = store.get('tok', null) ? '' : 'none';
@@ -1221,7 +1236,7 @@ function cancelSettings(){ $('#settings').classList.remove('open'); lookDraft = 
 $('#closeSettings').onclick = cancelSettings;
 $('#saveSettings').onclick = () => {
   const cityChanged = $('#sCity').value.trim() !== store.get('city','') || $('#sUnits').value !== store.get('units','fahrenheit');
-  store.set('house', $('#sHouse').value.trim()); store.set('greetName', $('#sGreet').value.trim()); store.set('clientId', $('#sClient').value.trim());
+  store.set('house', $('#sHouse').value.trim()); store.set('greetName', $('#sGreet').value.trim()); store.set('hideOn', $('#sHide').value.trim()); pollSoon(200); store.set('clientId', $('#sClient').value.trim());
   store.set('city', $('#sCity').value.trim()); store.set('units', $('#sUnits').value); store.set('idle', +$('#sIdle').value); store.set('slot', $('#sSlot').value); store.set('idleFx', $('#sFx').value); applySlot(); saveLook(); lookDraft = null; applyLook(savedLook()); store.set('autoFS', $('#sFs').value === '1');
   $('#settings').classList.remove('open'); tick(); if (cityChanged) loadWeather(); toast('Saved');
 };

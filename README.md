@@ -33,6 +33,7 @@ Since November 2025, Spotify only lets you sign in from an **https://** address.
 - **On any other speaker:** tap the speaker icon on the Now Playing card to choose an Echo, Sonos, TV, phone or computer. A speaker only shows up after Spotify has been opened on it recently.
 
 ## Good to know
+- **Private speakers:** in ⚙ settings, “Keep private” lists speakers whose music the hub doesn't show (default: anything named “iPad”). Music on those still plays; the hub just shows nothing playing.
 - The timer, the board and your settings are saved on the device.
 - After 5 minutes without a touch, the hub dims to a large clock with the current song. You can change this in settings.
 - Weather comes from Open-Meteo, which doesn't need a key.
