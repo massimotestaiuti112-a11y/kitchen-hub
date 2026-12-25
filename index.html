@@ -20,7 +20,7 @@
     --bg:#14110f; --panel:rgba(var(--tint),.06); --panel-2:rgba(var(--tint),.10);
     --line:rgba(var(--tint),.10); --text:#f6efe6; --muted:rgba(246,239,230,.58);
     --accent:#f2a65a; --accent-2:#e8794a; --ok:#9bc59d;
-    --radius:28px; --pad:clamp(14px,2vw,26px);
+    --radius:28px; --pad:clamp(12px,min(2vw,3vh),32px);
     --display:'Fraunces', Georgia, serif; --body:'Manrope', system-ui, sans-serif;
   }
   [hidden]{display:none!important}
@@ -62,24 +62,25 @@
 
   /* clock */
   .clock{display:flex;flex-direction:column;justify-content:center}
-  .time{font-family:var(--display);font-weight:300;font-size:clamp(84px,11vw,168px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .time{font-family:var(--display);font-weight:300;font-size:clamp(64px,min(11vw,17.5vh),190px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
   .time .ampm{font-size:.24em;font-weight:500;letter-spacing:0;margin-left:.2em;color:var(--accent)}
-  .forecast{display:flex;gap:10px;margin-top:18px}
-  .fc{flex:1;text-align:center;padding:10px 6px;border-radius:18px;background:rgba(var(--tint),.04)}
+  .forecast{display:flex;gap:10px;margin-top:clamp(10px,2.2vh,22px)}
+  .fc{flex:1;text-align:center;padding:clamp(6px,1.25vh,12px) 6px;border-radius:18px;background:rgba(var(--tint),.04);min-width:0}
   .fc b{display:block;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em}
-  .fc span{font-size:22px;display:block;margin:4px 0}
-  .fc small{font-size:13px}
+  .fc span{font-size:22px;line-height:1.25;display:block;margin:3px 0}
+  .fc small{font-size:13px;white-space:nowrap}
 
   .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--pad);flex:1;min-height:0}
 
   /* timer */
   .timer{display:flex;flex-direction:column}
-  .timer-face{font-family:var(--display);font-size:clamp(40px,4.6vw,62px);font-weight:500;font-variant-numeric:tabular-nums;text-align:center;margin:4px 0 12px;letter-spacing:-.02em}
+  .timer-face{font-family:var(--display);font-size:clamp(36px,min(4.6vw,8vh),80px);line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums;text-align:center;margin:auto 0;letter-spacing:-.02em}
   .timer-face.running{color:var(--accent)}
   .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .chip{padding:12px 0;border-radius:14px;background:rgba(var(--tint),.07);font-weight:600;font-size:15px}
+  .chip{padding:clamp(6px,1.45vh,16px) 0;border-radius:14px;background:rgba(var(--tint),.07);font-weight:600;font-size:15px}
   .chip:active{background:rgba(var(--tint),.16)}
-  .timer-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:auto;padding-top:10px}
+  .timer-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px}
+  .timer-actions .btn{padding:clamp(8px,1.7vh,18px) 6px}
   .btn{padding:14px;border-radius:16px;font-weight:700;background:rgba(var(--tint),.08)}
   .btn.primary{background:var(--accent);color:var(--on-accent)}
   .btn:active{filter:brightness(.9);transform:scale(.98)}
@@ -88,8 +89,8 @@
   .board{display:flex;flex-direction:column}
   .duo.solo{grid-template-columns:1fr}
   .upnext{display:flex;flex-direction:column}
-  .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;flex:1;min-height:0}
-  .qlist li{display:flex;align-items:center;gap:12px;min-width:0}
+  .qlist{list-style:none;margin:0;padding:0;display:flex;flex-flow:column wrap;gap:clamp(8px,1.3vh,18px) 40px;overflow:hidden;flex:1;min-height:0}
+  .qlist li{display:flex;align-items:center;gap:12px;min-width:0;width:100%}
   .qlist .qa{width:46px;height:46px;border-radius:10px;flex:none;background:rgba(var(--tint),.1) center/cover}
   .qlist .qt{min-width:0;flex:1}
   .qlist b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -121,33 +122,48 @@
   .empty{color:var(--muted);font-size:14px;padding:8px 0}
 
   /* now playing */
-  .player{display:flex;flex-direction:column;flex:1;overflow:hidden}
-  .player .label{margin-bottom:4px}
-  .np{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,2vw,28px);align-items:center;flex:1}
-  .art{width:clamp(110px,min(18vw,25vh),250px);aspect-ratio:1;border-radius:20px;background:linear-gradient(135deg,rgba(var(--tint),.06),rgba(var(--tint),.14));box-shadow:0 30px 60px -20px rgba(0,0,0,.7);background-size:cover;background-position:center;display:grid;place-items:center;transition:background-image .6s}
+  .player{display:flex;flex-direction:column;flex:1}
+  .player .label{margin-bottom:0}
+  .np-head{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
+  .np-btns{display:flex;gap:8px;flex:none}
+  .np-btns .icon-btn{width:44px;height:44px;color:var(--text)}
+  #npView{display:flex;flex-direction:column;flex:1;min-height:0;justify-content:space-between;padding-top:clamp(8px,2vh,24px)}
+  .np{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:center;margin:auto 0}
+  .art{width:clamp(96px,min(18vw,21vh),300px);aspect-ratio:1;border-radius:20px;background:linear-gradient(135deg,rgba(var(--tint),.06),rgba(var(--tint),.14));box-shadow:0 18px 34px -16px rgba(0,0,0,.65);background-size:cover;background-position:center;display:grid;place-items:center;transition:background-image .6s}
   .art svg{width:40%;opacity:.25}
   .meta{min-width:0}
-  .track{font-family:var(--display);font-size:clamp(24px,2.8vw,38px);font-weight:500;line-height:1.08;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em}
-  .artist{color:var(--muted);font-size:clamp(15px,1.5vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .device{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--ok);background:rgba(155,197,157,.1);padding:7px 12px;border-radius:999px}
-  .device svg{width:15px;height:15px}
-  .progress{margin-top:14px}
-  .bar{height:8px;border-radius:8px;background:rgba(var(--tint),.12);overflow:hidden;position:relative;padding:0}
-  .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:8px;width:0%}
-  .times{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
-  .controls{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);margin-top:10px}
-  .ctl{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;transition:transform .12s,background .2s}
+  .track{font-family:var(--display);font-size:clamp(20px,min(2.8vw,4.5vh),46px);font-weight:500;line-height:1.12;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .artist{color:var(--muted);font-size:clamp(14px,min(1.5vw,2.5vh),23px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .device{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ok);background:rgba(155,197,157,.12);padding:6px 12px;border-radius:999px}
+  .device span{overflow:hidden;text-overflow:ellipsis}
+  .device svg{width:15px;height:15px;flex:none}
+  .progress{margin-top:clamp(2px,.8vh,10px)}
+  .bar{height:30px;position:relative;touch-action:none;cursor:pointer}
+  .bar span{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:8px;background:rgba(var(--tint),.14);overflow:hidden}
+  .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%}
+  .bar b{position:absolute;top:6px;left:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .15s}
+  .bar.drag b{transform:scale(1.45)}
+  .bar.off{pointer-events:none}.bar.off b{display:none}
+  .times{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .controls{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,30px);margin-top:clamp(2px,1vh,16px)}
+  .ctl{width:clamp(48px,7.2vh,68px);height:clamp(48px,7.2vh,68px);border-radius:50%;display:grid;place-items:center;transition:transform .12s,background .2s}
   .ctl:active{transform:scale(.88);background:rgba(var(--tint),.1)}
   .ctl svg{width:28px;height:28px}
   .ctl.sm svg{width:22px;height:22px;opacity:.7}
   .ctl.sm.on svg{opacity:1;color:var(--accent)}
-  .ctl.big{width:clamp(64px,9vh,84px);height:clamp(64px,9vh,84px);background:var(--text);color:var(--bg)}
-  .ctl.big svg{width:36px;height:36px}
-  .vol{display:flex;align-items:center;gap:12px;margin-top:10px;padding:0 4px}
+  .ctl.big{width:clamp(52px,8.6vh,92px);height:clamp(52px,8.6vh,92px);background:var(--text);color:var(--bg)}
+  .ctl.big:active{background:var(--text)}
+  .ctl.big svg{width:46%;height:46%}
+  .vol{display:flex;align-items:center;gap:12px;margin-top:clamp(0px,.6vh,10px)}
   .vol svg{width:20px;height:20px;opacity:.6;flex:none}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:rgba(var(--tint),.12);outline:none}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .vol.off{opacity:.35;pointer-events:none}
+  /* sliders: tall touch area, thin track, filled up to the knob */
+  input[type=range]{--v:50%;-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:36px;margin:0;padding:0;border:0;background:none;outline:none;touch-action:none;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--accent) var(--v),rgba(var(--tint),.16) var(--v))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--accent) var(--v),rgba(var(--tint),.16) var(--v))}
   input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--text);border:0}
+  .field input[type=range]{padding:0;border:0;background:none}
 
   .connect{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
   .connect h2{font-family:var(--display);font-weight:500;font-size:30px;margin:0}
@@ -159,8 +175,8 @@
   .lists{flex:none}
   .shelf{display:flex;gap:16px;justify-content:center}
   .shelf::-webkit-scrollbar{display:none}
-  .pl{flex:0 0 calc((100% - 48px) / 4);max-width:calc((100% - 48px) / 4);text-align:left;min-width:0}
-  .pl .cover{width:100%;aspect-ratio:1;border-radius:16px;background:rgba(var(--tint),.1) center/cover;box-shadow:0 12px 24px -12px rgba(0,0,0,.7);transition:transform .15s}
+  .pl{flex:0 0 calc((100% - 48px) / 4);max-width:calc((100% - 48px) / 4);text-align:left;min-width:0;padding:0}
+  .pl .cover{width:100%;height:clamp(56px,12.5vh,190px);border-radius:16px;background:rgba(var(--tint),.1) center/cover;box-shadow:0 12px 24px -12px rgba(0,0,0,.7);transition:transform .15s}
   .pl:active .cover{transform:scale(.94)}
   .pl div{font-size:13px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -245,12 +261,27 @@
   @media (prefers-reduced-motion: reduce){ .app,.ambient-view,.ambient-view .fade{transition:none!important} .eq i{animation:none} }
 
   /* portrait / narrow */
+  @media (max-height:700px) and (min-aspect-ratio:1/1){
+    .label{margin-bottom:6px}
+    .greet p{margin-top:0}
+    .icon-btn{width:46px;height:46px}
+    .weather{padding:6px 16px}
+    .np-btns .icon-btn{width:38px;height:38px}
+    .bar{height:24px}.bar span{top:8px}.bar b{top:3px}
+    .times{font-size:12px}
+    input[type=range]{height:30px}
+    .fc span{font-size:19px;margin:1px 0}
+    .step{height:40px}.conv-amt{font-size:28px}
+    .conv-units{margin-top:6px;gap:5px}.conv-units button{padding:5px 0}
+    .conv-out{margin-top:6px;gap:0 12px}.conv-out div{font-size:13px;padding:3px 0}.conv-out b{font-size:16px}
+  }
   @media (max-aspect-ratio: 1/1){
+    .pl .cover{height:auto;aspect-ratio:1}
     html,body{overflow:auto}
     .app{height:auto;min-height:100dvh}
-    .main{grid-template-columns:1fr}
+    .main{grid-template-columns:minmax(0,1fr)}
   }
-  @media (max-width:640px){ .duo{grid-template-columns:1fr} .np{grid-template-columns:1fr;justify-items:center;text-align:center} .weather .d{display:none} }
+  @media (max-width:640px){ .duo{grid-template-columns:minmax(0,1fr)} .forecast{gap:5px} .fc small{font-size:11px} .np{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center} .meta{width:100%} .weather .d{display:none} .weather{padding:8px 12px}.top{flex-wrap:wrap} .pl div{font-size:11px} }
 </style>
 </head>
 <body>
@@ -331,16 +362,17 @@
 
     <section class="col">
       <div class="card player" id="playerCard">
-        <p class="label">Now playing
-          <span style="display:flex;gap:8px">
-          <button class="icon-btn" id="searchBtn" style="width:40px;height:40px" aria-label="Search Spotify">
+        <div class="label">
+          <span class="np-head"><span>Now playing</span><span class="device" id="deviceTag" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span id="deviceName"></span></span></span>
+          <span class="np-btns">
+          <button class="icon-btn" id="searchBtn" aria-label="Search Spotify">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </button>
-          <button class="icon-btn" id="devicesBtn" style="width:40px;height:40px" aria-label="Choose speaker">
+          <button class="icon-btn" id="devicesBtn" aria-label="Choose speaker">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1"/></svg>
           </button>
           </span>
-        </p>
+        </div>
 
         <div class="connect" id="connectView">
           <svg viewBox="0 0 24 24" width="56" height="56" fill="#1ed760"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zm4.8 15.1a.65.65 0 0 1-.9.2c-2.5-1.5-5.6-1.9-9.3-1a.65.65 0 1 1-.3-1.3c4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9zm1.3-2.9a.8.8 0 0 1-1.1.3c-2.8-1.7-7.1-2.2-10.5-1.2a.8.8 0 1 1-.5-1.6c3.9-1.2 8.6-.6 11.8 1.4.4.2.5.7.3 1.1zm.1-3c-3.4-2-9-2.2-12.2-1.2a1 1 0 1 1-.6-1.9c3.7-1.1 9.9-.9 13.8 1.4a1 1 0 0 1-1 1.7z"/></svg>
@@ -349,18 +381,14 @@
           <button class="spotify-btn" id="loginBtn">Connect Spotify</button>
         </div>
 
-        <div id="npView" hidden style="display:flex;flex-direction:column;flex:1">
+        <div id="npView" hidden>
           <div class="np">
             <div class="art" id="art"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
             <div class="meta">
               <h2 class="track" id="track">Nothing playing</h2>
               <div class="artist" id="artist">Pick a playlist below or choose a speaker</div>
-              <div class="device" id="deviceTag" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-                <span id="deviceName"></span>
-              </div>
               <div class="progress">
-                <button class="bar" id="bar" style="width:100%;display:block" aria-label="Seek"><i id="barFill"></i></button>
+                <div class="bar" id="bar" role="slider" aria-label="Song position" aria-valuemin="0" aria-valuemax="100"><span><i id="barFill"></i></span><b id="barKnob"></b></div>
                 <div class="times"><span id="tNow">0:00</span><span id="tDur">0:00</span></div>
               </div>
             </div>
@@ -553,6 +581,8 @@ const store = {
 };
 // The family's Spotify app. Client IDs are public by design; never put the Client Secret here.
 const DEFAULT_CLIENT_ID = '592af1de063441238cabf53b06d4842f';
+// only these mean the sign-in is really over; anything else (WiFi blip, Spotify hiccup) is worth retrying
+const signedOut = e => e.code === 'invalid_grant' || e.code === 'invalid_client';
 const validId = v => /^[0-9a-f]{32}$/i.test(v || '');
 const clientId = () => { const v = String(store.get('clientId','') || '').trim(); return validId(v) ? v : DEFAULT_CLIENT_ID; };
 function saveClientId(v){
@@ -624,7 +654,7 @@ function drawLookControls(){
   });
   $('#photoField').hidden = L.bg !== 'photo';
   $('#photoPreview').style.backgroundImage = L.photo ? `url("${L.photo.replace(/"/g, '%22')}")` : '';
-  $('#photoDim').value = L.dim;
+  $('#photoDim').value = L.dim; $('#photoDim').style.setProperty('--v', L.dim / 80 * 100 + '%');
   $('#sClock').value = L.clock24 ? '24' : '12';
 }
 $('#photoFile').onchange = e => {
@@ -641,7 +671,7 @@ $('#photoFile').onchange = e => {
 };
 $('#photoUrl').onchange = e => { const v = e.target.value.trim(); if (/^https:\/\//.test(v)){ lookDraft.photo = v; applyLook(lookDraft); drawLookControls(); } else if (v) toast('Use an image link starting with https://'); };
 $('#photoClear').onclick = () => { lookDraft.photo = ''; $('#photoUrl').value = ''; applyLook(lookDraft); drawLookControls(); };
-$('#photoDim').oninput = e => { lookDraft.dim = +e.target.value; applyLook(lookDraft); };
+$('#photoDim').oninput = e => { e.target.style.setProperty('--v', e.target.value / 80 * 100 + '%'); lookDraft.dim = +e.target.value; applyLook(lookDraft); };
 $('#sClock').onchange = e => { lookDraft.clock24 = e.target.value === '24'; };
 function saveLook(){
   const L = lookDraft; if (!L) return;
@@ -683,6 +713,7 @@ async function getCoords(){
     navigator.geolocation.getCurrentPosition(p => res({lat:p.coords.latitude, lon:p.coords.longitude, name:''}), rej, {timeout:8000, maximumAge:3600e3});
   });
 }
+let wRetry;
 async function loadWeather(){
   try{
     const c = await getCoords();
@@ -704,12 +735,13 @@ async function loadWeather(){
       el.querySelector('small').textContent = `${Math.round(j.daily.temperature_2m_max[i])}° / ${Math.round(j.daily.temperature_2m_min[i])}°`;
       fc.appendChild(el);
     });
-  }catch(e){ console.warn('weather', e); }
+  }catch(e){ console.warn('weather', e); clearTimeout(wRetry); wRetry = setTimeout(loadWeather, 60e3); }
 }
 loadWeather(); setInterval(loadWeather, 20*60e3);
 
 /* ---------------- kitchen timer ---------------- */
 let tRemain = 0, tEnd = 0, tRunning = false, tInt, actx, alarmLoop;
+const saveTimer = () => store.set('timer', {tRemain, tEnd, tRunning});
 function drawTimer(){
   const s = tRunning ? Math.max(0, Math.ceil((tEnd - Date.now())/1000)) : tRemain;
   const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
@@ -722,15 +754,15 @@ function drawTimer(){
 document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
   const add = +b.dataset.add;
   if (tRunning) tEnd += add*1000; else tRemain += add;
-  drawTimer();
+  drawTimer(); saveTimer();
 });
 $('#timerGo').onclick = () => {
   unlockAudio();
   if (tRunning){ tRemain = Math.ceil((tEnd-Date.now())/1000); tRunning = false; clearInterval(tInt); }
   else if (tRemain > 0){ tEnd = Date.now() + tRemain*1000; tRunning = true; tInt = setInterval(drawTimer, 250); }
-  drawTimer();
+  drawTimer(); saveTimer();
 };
-$('#timerReset').onclick = () => { tRunning = false; tRemain = 0; clearInterval(tInt); drawTimer(); };
+$('#timerReset').onclick = () => { tRunning = false; tRemain = 0; clearInterval(tInt); drawTimer(); saveTimer(); };
 function unlockAudio(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch{} }
 function beep(){
   if (!actx) return;
@@ -743,12 +775,17 @@ function beep(){
   });
 }
 function ring(){
-  tRunning = false; tRemain = 0; clearInterval(tInt); drawTimer();
+  tRunning = false; tRemain = 0; clearInterval(tInt); drawTimer(); saveTimer();
   $('#alarm').classList.add('open'); beep();
   let n = 0; alarmLoop = setInterval(() => { beep(); if (++n > 20) stopAlarm(); }, 1500);
 }
 function stopAlarm(){ clearInterval(alarmLoop); $('#alarm').classList.remove('open'); }
 $('#alarm').onclick = stopAlarm;
+{ // pick a running timer back up after a refresh; one that ended long ago is dropped
+  const t = store.get('timer', null);
+  if (t && t.tRunning && t.tEnd > Date.now() - 10*60e3){ tEnd = t.tEnd; tRunning = true; tInt = setInterval(drawTimer, 250); }
+  else if (t && !t.tRunning) tRemain = t.tRemain || 0;
+}
 drawTimer();
 
 /* ---------------- family board ---------------- */
@@ -792,8 +829,10 @@ async function loadQueue(){
   const msg = t => { ul.innerHTML = '<li class="empty" style="display:block"></li>'; ul.firstChild.textContent = t; };
   if (!store.get('tok', null)){ msg('Connect Spotify to see the songs coming up.'); return; }
   if (privateNow){ msg('Play a playlist and the next songs show up here.'); return; }
+  if (privateNow){ msg('Play a playlist and the next songs show up here.'); return; }
   try{
     const j = await api('/me/player/queue');
+    if (privateNow){ msg('Play a playlist and the next songs show up here.'); return; }
     const items = ((j && j.queue) || []).filter(Boolean).slice(0, 4);
     if (!(j && j.currently_playing) || !items.length){ msg('Play a playlist and the next songs show up here.'); }
     else {
@@ -877,7 +916,7 @@ async function login(kind){
   location.href = 'https://accounts.spotify.com/authorize?' + p;
 }
 function saveTokens(j, key = 'tok'){
-  if (!j.access_token) throw new Error(j.error_description || j.error || 'Token error');
+  if (!j.access_token) throw Object.assign(new Error(j.error_description || j.error || 'Token error'), {code: j.error});
   const prev = store.get(key, {}) || {};
   store.set(key, {access:j.access_token, refresh:j.refresh_token || prev.refresh, exp: Date.now() + (j.expires_in - 60)*1000});
 }
@@ -906,17 +945,22 @@ async function getToken(force){
   if (!t.refresh) return null;
   refreshing = refreshing || tokenRequest({client_id:clientId(), grant_type:'refresh_token', refresh_token:t.refresh})
     .then(j => { saveTokens(j); return store.get('tok').access; })
-    .catch(() => { store.del('tok'); showConnect('Your Spotify session expired. Connect again to keep the music going.'); return null; })
+    .catch(e => {
+      if (!signedOut(e)) throw Object.assign(new Error('Can’t reach Spotify right now'), {status: 0});
+      store.del('tok'); state = null; showConnect('Your Spotify session expired. Connect again to keep the music going.'); return null;
+    })
     .finally(() => { refreshing = null; });
   return refreshing;
 }
 async function api(path, opts = {}, retried){
   const tk = await getToken(); if (!tk) throw Object.assign(new Error('Not connected'), {status:401});
-  const r = await fetch('https://api.spotify.com/v1' + path, {...opts, headers:{Authorization:'Bearer '+tk, 'Content-Type':'application/json'}});
+  let r;
+  try{ r = await fetch('https://api.spotify.com/v1' + path, {...opts, headers:{Authorization:'Bearer '+tk, 'Content-Type':'application/json'}}); }
+  catch{ throw Object.assign(new Error('Can’t reach Spotify right now'), {status: 0}); }
   if (r.status === 401 && !retried){ await getToken(true); return api(path, opts, true); }
   if (r.status === 204 || r.status === 202) return null;
   const txt = await r.text(); let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch{}
-  if (!r.ok) throw Object.assign(new Error((j && j.error && j.error.message) || ('Spotify error ' + r.status)), {status:r.status, reason: j && j.error && j.error.reason});
+  if (!r.ok) throw Object.assign(new Error((j && j.error && j.error.message) || ('Spotify error ' + r.status)), {status:r.status, retry:+r.headers.get('Retry-After') || 0, reason: j && j.error && j.error.reason});
   return j;
 }
 function logout(){
@@ -952,15 +996,24 @@ function showPlayer(){
   $('#connectView').hidden = true; $('#connectView').style.display = 'none';
   $('#npView').hidden = false; $('#npView').style.display = 'flex';
 }
+let pollSeq = 0;
 async function poll(){
   clearTimeout(pollT);
+  const seq = ++pollSeq; let wait = document.hidden ? 15000 : 4000;
   try{
-    state = await api('/me/player?additional_types=episode'); stateAt = Date.now();
-    privateNow = isPrivate(state);
+    const st = await api('/me/player?additional_types=episode');
+    if (seq !== pollSeq) return;           // a newer check or a button press overtook this one
+    const was = privateNow;
+    state = st; stateAt = Date.now(); privateNow = isPrivate(state);
     if (privateNow) state = null;          // playing on a private speaker: show nothing
+    if (was !== privateNow) pollQueueSoon();
     render();
-  }catch(e){ if (e.status === 401) return; console.warn(e); }
-  pollT = setTimeout(poll, document.hidden ? 15000 : 4000);
+  }catch(e){
+    if (seq !== pollSeq || !store.get('tok', null)) return;
+    if (e.status === 429) wait = Math.max(30, e.retry) * 1000;
+    console.warn(e);
+  }
+  pollT = setTimeout(poll, wait);
 }
 /* music on a "private" speaker (e.g. Massimo's iPad) isn't shown on the hub */
 function isPrivate(st){
@@ -968,7 +1021,7 @@ function isPrivate(st){
   if (!name) return false;
   return store.get('hideOn','iPad').split(',').map(x => x.trim().toLowerCase()).filter(Boolean).some(x => name.includes(x));
 }
-function pollSoon(ms = 500){ clearTimeout(pollT); pollT = setTimeout(poll, ms); }
+function pollSoon(ms = 500){ if (!store.get('tok', null)) return; pollSeq++; clearTimeout(pollT); pollT = setTimeout(poll, ms); }
 
 const PLAY = '<path d="M7 4.5v15l13-7.5z"/>', PAUSE = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
 function pollQueueSoon(){ clearTimeout(qT); qT = setTimeout(loadQueue, 1200); }
@@ -980,7 +1033,7 @@ function render(){
     $('#track').textContent = 'Nothing playing';
     $('#artist').textContent = sdkDevice ? 'Pick a playlist below to start' : 'Pick a playlist or choose a speaker';
     $('#art').style.backgroundImage = ''; lastArt = ''; if ($('#art').firstElementChild) $('#art').firstElementChild.style.display = ''; $('#backdrop').classList.remove('on');
-    $('#barFill').style.width = '0%'; $('#tNow').textContent = '0:00'; $('#tDur').textContent = '0:00';
+    $('#barFill').style.width = $('#barKnob').style.left = '0%'; $('#tNow').textContent = '0:00'; $('#tDur').textContent = '0:00';
     $('#aSong').hidden = true;
   } else {
     const imgs = (it.album && it.album.images) || it.images || (it.show && it.show.images) || [];
@@ -999,8 +1052,10 @@ function render(){
   }
   if (state && state.device){
     $('#deviceTag').hidden = false; $('#deviceName').textContent = state.device.name;
-    if (state.device.volume_percent != null && !volDragging) $('#vol').value = state.device.volume_percent;
+    if (state.device.volume_percent != null && !volDragging && Date.now() > volHold) setVol(state.device.volume_percent);
   } else $('#deviceTag').hidden = true;
+  $('.vol').classList.toggle('off', !(state && state.device) || state.device.supports_volume === false);
+  $('#bar').classList.toggle('off', !it);
   $('#shuffleBtn').classList.toggle('on', !!(state && state.shuffle_state));
   $('#repeatBtn').classList.toggle('on', !!(state && state.repeat_state && state.repeat_state !== 'off'));
   drawProgress();
@@ -1009,8 +1064,15 @@ function drawProgress(){
   if (!state || !state.item || B.classList.contains('ambient')) return;
   const dur = state.item.duration_ms;
   const pos = Math.min(dur, state.progress_ms + (state.is_playing ? Date.now() - stateAt : 0));
-  $('#barFill').style.width = (pos/dur*100) + '%';
-  $('#tNow').textContent = fmt(pos); $('#tDur').textContent = fmt(dur);
+  if (!seeking) drawBar(pos / dur);
+  $('#tDur').textContent = fmt(dur);
+  if (state.is_playing && pos >= dur && Date.now() - endPoll > 3000){ endPoll = Date.now(); pollSoon(700); }  // song just ended: get the next one quickly
+}
+let seeking = false, endPoll = 0;
+function drawBar(f){
+  f = Math.max(0, Math.min(1, f || 0));
+  $('#barFill').style.width = $('#barKnob').style.left = (f * 100) + '%';
+  $('#tNow').textContent = fmt(f * state.item.duration_ms); $('#bar').setAttribute('aria-valuenow', Math.round(f * 100));
 }
 setInterval(drawProgress, 500);
 
@@ -1018,6 +1080,8 @@ setInterval(drawProgress, 500);
 function devParam(){ return (!state || !state.device) && sdkDevice ? '?device_id=' + sdkDevice : ''; }
 async function control(fn, optimistic){
   activate();
+  if (privateNow){ toast('Pick a playlist to play music here'); return; }
+  pollSeq++;
   if (optimistic) { optimistic(); render(); }
   try{ await fn(); }
   catch(e){
@@ -1041,23 +1105,39 @@ $('#repeatBtn').onclick = () => {
   control(() => api('/me/player/repeat?state=' + nxt, {method:'PUT'}), () => state && (state.repeat_state = nxt));
   toast(nxt === 'off' ? 'Repeat off' : nxt === 'context' ? 'Repeat playlist' : 'Repeat song');
 };
-$('#bar').onclick = e => {
-  if (!state || !state.item) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  const pos = Math.round((e.clientX - r.left) / r.width * state.item.duration_ms);
-  control(() => api('/me/player/seek?position_ms=' + pos, {method:'PUT'}), () => { state.progress_ms = pos; stateAt = Date.now(); });
-};
-let volDragging = false, volT;
+// song position: tap or drag
+(() => {
+  const bar = $('#bar'); let f = 0;
+  const at = e => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  const stop = () => { seeking = false; bar.classList.remove('drag'); };
+  bar.addEventListener('pointerdown', e => {
+    if (!state || !state.item) return;
+    seeking = true; f = at(e); bar.classList.add('drag'); try{ bar.setPointerCapture(e.pointerId); }catch{} drawBar(f);
+  });
+  bar.addEventListener('pointermove', e => { if (seeking && state && state.item){ f = at(e); drawBar(f); } });
+  bar.addEventListener('pointerup', () => {
+    if (!seeking) return; stop(); if (!state || !state.item) return;
+    const pos = Math.min(Math.round(f * state.item.duration_ms), state.item.duration_ms - 1000);
+    control(() => api('/me/player/seek?position_ms=' + Math.max(0, pos), {method:'PUT'}), () => { state.progress_ms = Math.max(0, pos); stateAt = Date.now(); });
+  });
+  bar.addEventListener('pointercancel', stop);
+})();
+// volume: Spotify takes a few seconds to report a new level, so hold the chosen one instead of jumping back
+let volDragging = false, volHold = 0, volT;
+function paintRange(el){ const f = (el.value - el.min) / (el.max - el.min); el.style.setProperty('--v', `calc(${f * 100}% + ${(.5 - f) * 26}px)`); }
+function setVol(v){ $('#vol').value = v; paintRange($('#vol')); }
 $('#vol').addEventListener('pointerdown', () => volDragging = true);
+['pointerup', 'pointercancel', 'change'].forEach(ev => $('#vol').addEventListener(ev, () => { volDragging = false; volHold = Date.now() + 5000; }));
 $('#vol').addEventListener('input', e => {
-  clearTimeout(volT); const v = e.target.value;
-  volT = setTimeout(() => api('/me/player/volume?volume_percent=' + v, {method:'PUT'}).catch(err => toast(err.status === 403 ? 'This speaker doesn’t allow volume control' : err.message)), 250);
+  paintRange(e.target); clearTimeout(volT); volHold = Date.now() + 5000; const v = e.target.value;
+  volT = setTimeout(() => api('/me/player/volume?volume_percent=' + v, {method:'PUT'}).catch(err => { volHold = 0; toast(err.status === 403 ? 'This speaker doesn’t allow volume control' : err.message); }), 200);
 });
-$('#vol').addEventListener('change', () => { volDragging = false; });
+setVol($('#vol').value);
 
 function playContext(uri){ return playBody({context_uri: uri}); }
 async function playBody(body){
   activate();
+  if (privateNow && !sdkDevice){ pendingUri = body; openDevices(); toast('Choose where to play'); return; }
   try{ await api('/me/player/play' + devParam(), {method:'PUT', body: JSON.stringify(body)}); pollSoon(800); }
   catch(e){
     if (e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE'){ pendingUri = body; openDevices(); toast('Choose where to play'); }
@@ -1254,7 +1334,7 @@ $('#copyRedirect').onclick = async () => {
 };
 $('#logoutBtn').onclick = () => { $('#settings').classList.remove('open'); logout(); };
 $('#loginBtn').onclick = () => login();
-document.querySelectorAll('.scrim').forEach(s => s.addEventListener('click', e => { if (e.target !== s) return; if (s.id === 'settings') cancelSettings(); else s.classList.remove('open'); }));
+document.querySelectorAll('.scrim').forEach(s => s.addEventListener('click', e => { if (e.target !== s) return; if (s.id === 'settings') cancelSettings(); else { if (s.id === 'devices') pendingUri = null; s.classList.remove('open'); } }));
 
 /* ---------------- full screen ---------------- */
 const root = document.documentElement;
@@ -1382,6 +1462,7 @@ $('#searchForm').onsubmit = async e => {
         r.querySelector('.play').onclick = () => { playBody(it.body); toast('Playing ' + it.name); };
         const qb = r.querySelector('.q');
         if (qb) qb.onclick = async () => {
+          if (privateNow){ toast('Start something playing here first, then add to the queue'); return; }
           try{ await api('/me/player/queue?uri=' + encodeURIComponent(it.uri) + (devParam() ? '&' + devParam().slice(1) : ''), {method:'POST'}); toast('Added ' + it.name + ' to the queue'); pollQueueSoon(); }
           catch(err){ toast(err.status === 404 ? 'Start something playing first, then add to the queue' : 'Couldn’t add: ' + err.message); }
         };
@@ -1400,7 +1481,7 @@ async function guestToken(minLeftMs){
   if (t.exp - Date.now() > minLeftMs) return t;
   if (!t.refresh) return null;
   try{ saveTokens(await tokenRequest({client_id:clientId(), grant_type:'refresh_token', refresh_token:t.refresh}), 'gtok'); return store.get('gtok'); }
-  catch(e){ console.warn('guest refresh', e); store.del('gtok'); return null; }
+  catch(e){ console.warn('guest refresh', e); if (!signedOut(e)) throw e; store.del('gtok'); return null; }
 }
 let guestT;
 async function drawGuest(){
@@ -1414,7 +1495,8 @@ async function drawGuest(){
     return;
   }
   body.innerHTML = '<div class="empty">Making a fresh code…</div>';
-  const g = await guestToken(40 * 60e3);
+  let g; try{ g = await guestToken(40 * 60e3); }
+  catch{ body.innerHTML = '<div class="empty">Can’t reach Spotify right now. Close this and try again in a moment.</div>'; return; }
   if (!g){ store.del('gtok'); drawGuest(); return; }
   const dev = (state && state.device && state.device.id) || sdkDevice || '';
   const name = (store.get('house','') || 'Kitchen') + ' Hub';
