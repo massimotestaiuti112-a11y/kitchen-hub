@@ -551,6 +551,14 @@ const store = {
   set(k, v){ try{ localStorage.setItem('kh_'+k, JSON.stringify(v)); }catch{} },
   del(k){ try{ localStorage.removeItem('kh_'+k); }catch{} }
 };
+// The family's Spotify app. Client IDs are public by design; never put the Client Secret here.
+const DEFAULT_CLIENT_ID = '592af1de063441238cabf53b06d4842f';
+const validId = v => /^[0-9a-f]{32}$/i.test(v || '');
+const clientId = () => { const v = String(store.get('clientId','') || '').trim(); return validId(v) ? v : DEFAULT_CLIENT_ID; };
+function saveClientId(v){
+  if (validId(v) && v !== DEFAULT_CLIENT_ID) store.set('clientId', v); else store.del('clientId');
+  if (v && !validId(v)) setTimeout(() => toast('That Client ID isn’t 32 characters, so the built-in one is being used'), 50);
+}
 const REDIRECT = location.origin + location.pathname;
 const SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
 const fmt = ms => { const s = Math.max(0, Math.floor(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
@@ -859,7 +867,7 @@ function randStr(n){ const a = new Uint8Array(n); crypto.getRandomValues(a); con
 const GUEST_SCOPES = 'user-modify-playback-state user-read-playback-state user-read-currently-playing';
 async function login(kind){
   kind = kind === 'guest' ? 'guest' : 'main';
-  const cid = store.get('clientId','').trim();
+  const cid = clientId().trim();
   if (!cid){ toast('Add your Spotify Client ID first'); openSettings(); return; }
   if (!window.isSecureContext || !crypto.subtle){ toast('This page must be opened over https:// for Spotify sign-in'); return; }
   const verifier = randStr(64), state = randStr(16);
@@ -885,7 +893,7 @@ async function handleCallback(){
   if (q.get('state') !== store.get('oauthState','')){ toast('Sign-in check failed, please try again'); return; }
   try{
     const kind = store.get('oauthKind', 'main');
-    saveTokens(await tokenRequest({client_id:store.get('clientId',''), grant_type:'authorization_code', code:q.get('code'), redirect_uri:REDIRECT, code_verifier:store.get('verifier','')}), kind === 'guest' ? 'gtok' : 'tok');
+    saveTokens(await tokenRequest({client_id:clientId(), grant_type:'authorization_code', code:q.get('code'), redirect_uri:REDIRECT, code_verifier:store.get('verifier','')}), kind === 'guest' ? 'gtok' : 'tok');
     if (kind === 'guest'){ openGuestAfterBoot = true; toast('Guest mode is on'); } else toast('Spotify connected 🎶');
   }catch(e){ toast('Sign-in failed: ' + e.message); }
   store.del('verifier'); store.del('oauthState'); store.del('oauthKind');
@@ -896,7 +904,7 @@ async function getToken(force){
   const t = store.get('tok', null); if (!t) return null;
   if (!force && Date.now() < t.exp) return t.access;
   if (!t.refresh) return null;
-  refreshing = refreshing || tokenRequest({client_id:store.get('clientId',''), grant_type:'refresh_token', refresh_token:t.refresh})
+  refreshing = refreshing || tokenRequest({client_id:clientId(), grant_type:'refresh_token', refresh_token:t.refresh})
     .then(j => { saveTokens(j); return store.get('tok').access; })
     .catch(() => { store.del('tok'); showConnect('Your Spotify session expired. Connect again to keep the music going.'); return null; })
     .finally(() => { refreshing = null; });
@@ -1225,7 +1233,7 @@ $('#closeDevices').onclick = () => { pendingUri = null; $('#devices').classList.
 /* ---------------- settings ---------------- */
 function openSettings(){
   lookDraft = savedLook(); $('#photoUrl').value = /^https:/.test(lookDraft.photo) ? lookDraft.photo : ''; drawLookControls();
-  $('#sHouse').value = store.get('house',''); $('#sGreet').value = store.get('greetName','the Testaiuti family'); $('#sHide').value = store.get('hideOn','iPad'); $('#sClient').value = store.get('clientId','');
+  $('#sHouse').value = store.get('house',''); $('#sGreet').value = store.get('greetName','the Testaiuti family'); $('#sHide').value = store.get('hideOn','iPad'); $('#sClient').value = clientId();
   $('#sRedirect').value = REDIRECT; $('#sCity').value = store.get('city','');
   $('#sUnits').value = store.get('units','fahrenheit'); $('#sSlot').value = store.get('slot','upnext'); $('#sFx').value = store.get('idleFx','soft'); $('#sFs').value = store.get('autoFS', true) ? '1' : '0'; $('#sIdle').value = String(store.get('idle', 5));
   $('#logoutBtn').style.display = store.get('tok', null) ? '' : 'none';
@@ -1236,7 +1244,7 @@ function cancelSettings(){ $('#settings').classList.remove('open'); lookDraft = 
 $('#closeSettings').onclick = cancelSettings;
 $('#saveSettings').onclick = () => {
   const cityChanged = $('#sCity').value.trim() !== store.get('city','') || $('#sUnits').value !== store.get('units','fahrenheit');
-  store.set('house', $('#sHouse').value.trim()); store.set('greetName', $('#sGreet').value.trim()); store.set('hideOn', $('#sHide').value.trim()); pollSoon(200); store.set('clientId', $('#sClient').value.trim());
+  store.set('house', $('#sHouse').value.trim()); store.set('greetName', $('#sGreet').value.trim()); store.set('hideOn', $('#sHide').value.trim()); pollSoon(200); saveClientId($('#sClient').value.trim());
   store.set('city', $('#sCity').value.trim()); store.set('units', $('#sUnits').value); store.set('idle', +$('#sIdle').value); store.set('slot', $('#sSlot').value); store.set('idleFx', $('#sFx').value); applySlot(); saveLook(); lookDraft = null; applyLook(savedLook()); store.set('autoFS', $('#sFs').value === '1');
   $('#settings').classList.remove('open'); tick(); if (cityChanged) loadWeather(); toast('Saved');
 };
@@ -1391,7 +1399,7 @@ async function guestToken(minLeftMs){
   const t = store.get('gtok', null); if (!t) return null;
   if (t.exp - Date.now() > minLeftMs) return t;
   if (!t.refresh) return null;
-  try{ saveTokens(await tokenRequest({client_id:store.get('clientId',''), grant_type:'refresh_token', refresh_token:t.refresh}), 'gtok'); return store.get('gtok'); }
+  try{ saveTokens(await tokenRequest({client_id:clientId(), grant_type:'refresh_token', refresh_token:t.refresh}), 'gtok'); return store.get('gtok'); }
   catch(e){ console.warn('guest refresh', e); store.del('gtok'); return null; }
 }
 let guestT;
@@ -1431,8 +1439,8 @@ $('#guestOff').onclick = () => { store.del('gtok'); toast('Guest mode off. Codes
     if (openGuestAfterBoot) setTimeout(openGuest, 600);
     setInterval(loadPlaylists, 30*60e3);
   } else {
-    showConnect(store.get('clientId','') ? undefined : 'Open settings (top right) and paste your Spotify Client ID to get started. It takes about 3 minutes.');
-    if (!store.get('clientId','')) $('#loginBtn').textContent = 'Set up Spotify';
+    showConnect(clientId() ? undefined : 'Open settings (top right) and paste your Spotify Client ID to get started. It takes about 3 minutes.');
+    if (!clientId()) $('#loginBtn').textContent = 'Set up Spotify';
     applySlot();
   }
 })();
